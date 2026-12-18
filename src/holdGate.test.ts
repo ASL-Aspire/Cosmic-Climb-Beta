@@ -3,12 +3,12 @@ import { MIN_SCORE, newGate, observe, setQuestion } from './holdGate';
 
 const digit = (value: number) => ({ digit: value, score: MIN_SCORE });
 
-test('requires a continuous three-second hold and blocks the submitted digit across questions', () => {
+test('requires a continuous two-second hold and blocks the submitted digit across questions', () => {
   const gate = newGate();
   setQuestion(gate, 1);
   expect(observe(gate, digit(2), 0).progress).toBe(0);
-  for (const t of [500, 1000, 1500, 2000, 2500]) expect(observe(gate, digit(2), t).answer).toBeNull();
-  expect(observe(gate, digit(2), 3000).answer).toEqual({ questionId: 1, answer: 2 });
+  for (const t of [500, 1000, 1500, 1999]) expect(observe(gate, digit(2), t).answer).toBeNull();
+  expect(observe(gate, digit(2), 2000).answer).toEqual({ questionId: 1, answer: 2 });
   setQuestion(gate, 2);
   expect(observe(gate, digit(2), 3500).answer).toBeNull();
   expect(observe(gate, null, 3600).progress).toBe(0);
@@ -24,9 +24,8 @@ test('changing digit rearms, while a weak score or a long frame gap resets the h
   expect(observe(gate, digit(3), 2000).progress).toBe(0);
   expect(observe(gate, digit(3), 4000).progress).toBe(0);
   observe(gate, digit(3), 5000);
-  observe(gate, digit(3), 6000);
-  expect(observe(gate, digit(3), 7000).answer?.answer).toBe(3);
-  expect(observe(gate, digit(4), 7100).progress).toBe(0);
-  for (const t of [8100, 9100]) observe(gate, digit(4), t);
-  expect(observe(gate, digit(4), 10100).answer?.answer).toBe(4);
+  expect(observe(gate, digit(3), 6000).answer?.answer).toBe(3);
+  expect(observe(gate, digit(4), 6100).progress).toBe(0);
+  observe(gate, digit(4), 7100);
+  expect(observe(gate, digit(4), 8100).answer?.answer).toBe(4);
 });

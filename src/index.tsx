@@ -66,7 +66,7 @@ export default function CosmicClimb() {
       if (detail.state === 'ready') {
         setQuestion(gateRef.current, detail.questionId);
         setProgress(0);
-        setQuestionStatus('Hold a digit for three seconds.');
+        setQuestionStatus(`Hold a digit for ${HOLD_MS / 1000} seconds.`);
       } else if (detail.state === 'closed' && gateRef.current.questionId === detail.questionId) {
         setQuestion(gateRef.current, null);
         setProgress(0);
@@ -178,7 +178,7 @@ export default function CosmicClimb() {
     <main>
       <h1 className='page-heading'>Cosmic Climb Beta</h1>
       <div className='warning'>
-        This experimental model is not validated for classroom use. Use your right hand, or use the keyboard if camera input is unavailable.
+        Cosmic Climb uses hand-tracking technology to recognize your hand gestures for gameplay. For this beta, only right hand gestures are supported. Answer questions and fuel your rocket by holding up the corresponding digit with your right hand!
       </div>
       {initialisationError && <p className='error' role='alert'>Unable to load the game: {initialisationError.message}</p>}
       {!isLoaded && !initialisationError && <p>Loading game: {Math.round(loadingProgression * 100)}%</p>}
@@ -196,9 +196,9 @@ export default function CosmicClimb() {
           <video ref={videoRef} playsInline muted />
           <p className='prediction'>{prediction}</p>
           <p aria-live='polite'>{questionStatus}</p>
-          <progress value={progress} max={1} aria-label='Three-second answer hold progress' />
+          <progress value={progress} max={1} aria-label={`${HOLD_MS / 1000}-second answer hold progress`} />
           <p className='small'>Hold a recognized digit for {HOLD_MS / 1000} seconds. Change the digit or lower your hand after an attempt.</p>
-          <p className='small'>Video stays in your browser and is not recorded. Hand-tracking resources are downloaded from jsDelivr and Google.</p>
+          <p className='small'>Video stays in your browser and is not stored anywhere.</p>
         </section>
       </div>
     </main>

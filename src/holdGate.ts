@@ -1,4 +1,4 @@
-export const HOLD_MS = 3000;
+export const HOLD_MS = 2000;
 export const MIN_SCORE = 0.6;
 const MAX_FRAME_GAP_MS = 1000;
 
