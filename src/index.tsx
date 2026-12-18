@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Unity, useUnityContext } from 'react-unity-webgl';
 import { DigitModel, landmarkFeatures, predict } from './handMath';
 import { HOLD_MS, newGate, observe, setQuestion } from './holdGate';
+import aslNumbers from './asl-numbers.png';
 
 const ASSET_ROOT = new URL(`${import.meta.env.BASE_URL}cosmic-climb/`, document.baseURI).href;
 
@@ -176,31 +177,64 @@ export default function CosmicClimb() {
 
   return (
     <main>
-      <h1 className='page-heading'>Cosmic Climb Beta</h1>
-      <div className='warning'>
-        Cosmic Climb uses hand-tracking technology to recognize your hand gestures for gameplay. For this beta, only right hand gestures are supported. Answer questions and fuel your rocket by holding up the corresponding digit with your right hand!
+      <header className='page-header'>
+        <p className='eyebrow'><span aria-hidden='true'>✦</span> ASL Aspire <span className='eyebrow-divider'>/</span> Mission control</p>
+        <div className='title-row'>
+          <div>
+            <h1 className='page-heading'>Cosmic Climb</h1>
+            <p className='subtitle'>Sign your way to the stars.</p>
+          </div>
+          <span className='beta-badge'>Beta mission</span>
+        </div>
+      </header>
+      <div className='mission-note'>
+        <span className='note-icon' aria-hidden='true'>✦</span>
+        <p>Cosmic Climb uses hand-tracking technology to recognize your hand gestures for gameplay. For this beta, only right hand gestures are supported. Answer questions and fuel your rocket by holding up the corresponding digit with your right hand!</p>
       </div>
       {initialisationError && <p className='error' role='alert'>Unable to load the game: {initialisationError.message}</p>}
-      {!isLoaded && !initialisationError && <p>Loading game: {Math.round(loadingProgression * 100)}%</p>}
+      {!isLoaded && !initialisationError && <p className='loading'>Loading game: {Math.round(loadingProgression * 100)}%</p>}
       <div className='game-layout'>
-        <div className='game' style={{ pointerEvents: gameReady ? 'auto' : 'none' }}>
-          <Unity unityProvider={unityProvider} style={{ width: '100%', aspectRatio: '16 / 10' }} />
-        </div>
-        <section className='camera'>
-          <h2 className='camera-heading'>Camera input</h2>
-          <p aria-live='polite'>{cameraStatus}</p>
-          <div className='controls'>
-            <button type='button' onClick={startCamera} disabled={!gameReady || cameraActive || starting}>Start camera</button>
-            <button type='button' onClick={() => stopCamera('Camera off. You can also use the keyboard.')} disabled={!cameraActive && !starting}>Stop camera</button>
+        <section className='game-section' aria-label='Cosmic Climb game'>
+          <div className='section-label'><span aria-hidden='true'>✦</span> Flight deck <span className='section-label-detail'>Game window</span></div>
+          <div className='game' style={{ pointerEvents: gameReady ? 'auto' : 'none' }}>
+            <Unity unityProvider={unityProvider} style={{ width: '100%', aspectRatio: '16 / 10', display: 'block' }} />
           </div>
-          <video ref={videoRef} playsInline muted />
-          <p className='prediction'>{prediction}</p>
-          <p aria-live='polite'>{questionStatus}</p>
-          <progress value={progress} max={1} aria-label={`${HOLD_MS / 1000}-second answer hold progress`} />
-          <p className='small'>Hold a recognized digit for {HOLD_MS / 1000} seconds. Change the digit or lower your hand after an attempt.</p>
-          <p className='small'>Video stays in your browser and is not stored anywhere.</p>
         </section>
+        <aside className='sidebar'>
+          <section className='panel camera'>
+            <div className='panel-heading'>
+              <div>
+                <p className='panel-kicker'>Mission controls</p>
+                <h2 className='camera-heading'>Camera input</h2>
+              </div>
+              <span className={`status-dot${cameraActive ? ' active' : ''}`} aria-hidden='true' />
+            </div>
+            <p className='camera-status' aria-live='polite'>{cameraStatus}</p>
+            <div className='controls'>
+              <button className='button-primary' type='button' onClick={startCamera} disabled={!gameReady || cameraActive || starting}>Start camera</button>
+              <button className='button-secondary' type='button' onClick={() => stopCamera('Camera off. You can also use the keyboard.')} disabled={!cameraActive && !starting}>Stop camera</button>
+            </div>
+            <video ref={videoRef} playsInline muted aria-label='Camera preview' />
+            <div className='prediction-panel'>
+              <p className='prediction'>{prediction}</p>
+              <p className='question-status' aria-live='polite'>{questionStatus}</p>
+              <progress value={progress} max={1} aria-label={`${HOLD_MS / 1000}-second answer hold progress`} />
+              <p className='small'>Hold a recognized digit for {HOLD_MS / 1000} seconds. Change the digit or lower your hand after an attempt.</p>
+            </div>
+            <p className='privacy-note'>Video stays in your browser and is not stored anywhere.</p>
+          </section>
+          <section className='panel reference' aria-labelledby='reference-heading'>
+            <p className='panel-kicker'>Your field guide</p>
+            <h2 id='reference-heading'>ASL numbers</h2>
+            <p className='reference-intro'>Need a hand? Use this guide for digits 0–9 during your mission.</p>
+            <a href={aslNumbers} target='_blank' rel='noreferrer' aria-label='Open ASL numbers reference image in a new tab'>
+              <img src={aslNumbers} alt='American Sign Language numbers reference chart illustrating hand signs for 0 through 10.' />
+            </a>
+            <p className='reference-caption'>Select the chart to view it full size. Chart includes 10; the game uses digits 0–9.</p>
+          </section>
+        </aside>
       </div>
+      <footer>Made for curious minds <span aria-hidden='true'>✦</span> Cosmic Climb beta</footer>
     </main>
   );
 }
