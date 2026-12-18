@@ -10,7 +10,7 @@ test('normalizes image coordinates for a non-square camera frame', () => {
   expect(features[18 * 3]).toBeCloseTo(2);
   expect(() => landmarkFeatures(Array(21).fill({ x: 0, y: 0, z: 0 }), 640, 480)).toThrow('degenerate');
 });
-
+//comment
 test('evaluates the exported dense layers and stable softmax', () => {
   const input = Array(63).fill(0);
   input[1] = 2;
